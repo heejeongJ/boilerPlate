@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.app.mapper.MemberMapper">
+
+    <resultMap id="MemberResultMap" type="com.example.app.domain.member.Member">
+        <id     property="memberId"  column="MEMBER_ID"/>
+        <result property="username"  column="USERNAME"/>
+        <result property="password"  column="PASSWORD"/>
+        <result property="email"     column="EMAIL"/>
+        <result property="nickname"  column="NICKNAME"/>
+        <result property="role"      column="ROLE"/>
+        <result property="createdAt" column="CREATED_AT"/>
+        <result property="updatedAt" column="UPDATED_AT"/>
+    </resultMap>
+
+    <!-- 회원 등록 (Oracle SEQUENCE 사용 - 시퀀스명은 DB에 맞게 수정) -->
+    <insert id="insert" parameterType="com.example.app.domain.member.Member">
+        <selectKey keyProperty="memberId" resultType="long" order="BEFORE">
+            SELECT MEMBER_SEQ.NEXTVAL FROM DUAL
+        </selectKey>
+        INSERT INTO TB_MEMBER (
+            MEMBER_ID, USERNAME, PASSWORD, EMAIL, NICKNAME, ROLE, CREATED_AT, UPDATED_AT
+        ) VALUES (
+            #{memberId}, #{username}, #{password}, #{email}, #{nickname},
+            #{role}, SYSTIMESTAMP, SYSTIMESTAMP
+        )
+    </insert>
+
+    <!-- 단건 조회 - ID -->
+    <select id="findById" resultMap="MemberResultMap">
+        SELECT MEMBER_ID, USERNAME, PASSWORD, EMAIL, NICKNAME, ROLE, CREATED_AT, UPDATED_AT
+        FROM TB_MEMBER
+        WHERE MEMBER_ID = #{memberId}
+    </select>
+
+    <!-- 단건 조회 - USERNAME -->
+    <select id="findByUsername" resultMap="MemberResultMap">
+        SELECT MEMBER_ID, USERNAME, PASSWORD, EMAIL, NICKNAME, ROLE, CREATED_AT, UPDATED_AT
+        FROM TB_MEMBER
+        WHERE USERNAME = #{username}
+    </select>
+
+    <!-- 단건 조회 - EMAIL -->
+    <select id="findByEmail" resultMap="MemberResultMap">
+        SELECT MEMBER_ID, USERNAME, PASSWORD, EMAIL, NICKNAME, ROLE, CREATED_AT, UPDATED_AT
+        FROM TB_MEMBER
+        WHERE EMAIL = #{email}
+    </select>
+
+    <!-- 중복 체크 - USERNAME -->
+    <select id="existsByUsername" resultType="boolean">
+        SELECT CASE WHEN COUNT(*) > 0 THEN 1 ELSE 0 END
+        FROM TB_MEMBER
+        WHERE USERNAME = #{username}
+    </select>
+
+    <!-- 중복 체크 - EMAIL -->
+    <select id="existsByEmail" resultType="boolean">
+        SELECT CASE WHEN COUNT(*) > 0 THEN 1 ELSE 0 END
+        FROM TB_MEMBER
+        WHERE EMAIL = #{email}
+    </select>
+
+    <!-- 회원 수정 -->
+    <update id="update" parameterType="com.example.app.domain.member.Member">
+        UPDATE TB_MEMBER
+        SET
+            EMAIL      = #{email},
+            NICKNAME   = #{nickname},
+            UPDATED_AT = SYSTIMESTAMP
+        WHERE MEMBER_ID = #{memberId}
+    </update>
+
+    <!-- 회원 삭제 -->
+    <delete id="deleteById">
+        DELETE FROM TB_MEMBER
+        WHERE MEMBER_ID = #{memberId}
+    </delete>
+
+</mapper>

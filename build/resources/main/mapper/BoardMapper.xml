@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.app.mapper.BoardMapper">
+
+    <resultMap id="BoardResultMap" type="com.example.app.domain.board.Board">
+        <id     property="boardId"        column="BOARD_ID"/>
+        <result property="memberId"       column="MEMBER_ID"/>
+        <result property="authorNickname" column="AUTHOR_NICKNAME"/>
+        <result property="title"          column="TITLE"/>
+        <result property="content"        column="CONTENT"/>
+        <result property="viewCount"      column="VIEW_COUNT"/>
+        <result property="createdAt"      column="CREATED_AT"/>
+        <result property="updatedAt"      column="UPDATED_AT"/>
+    </resultMap>
+
+    <!-- 게시글 등록 -->
+    <insert id="insert" parameterType="com.example.app.domain.board.Board">
+        <selectKey keyProperty="boardId" resultType="long" order="BEFORE">
+            SELECT BOARD_SEQ.NEXTVAL FROM DUAL
+        </selectKey>
+        INSERT INTO TB_BOARD (
+            BOARD_ID, MEMBER_ID, AUTHOR_NICKNAME, TITLE, CONTENT, VIEW_COUNT, CREATED_AT, UPDATED_AT
+        ) VALUES (
+            #{boardId}, #{memberId}, #{authorNickname}, #{title}, #{content}, 0, SYSTIMESTAMP, SYSTIMESTAMP
+        )
+    </insert>
+
+    <!-- 단건 조회 -->
+    <select id="findById" resultMap="BoardResultMap">
+        SELECT BOARD_ID, MEMBER_ID, AUTHOR_NICKNAME, TITLE, CONTENT, VIEW_COUNT, CREATED_AT, UPDATED_AT
+        FROM TB_BOARD
+        WHERE BOARD_ID = #{boardId}
+    </select>
+
+    <!-- 목록 조회 (Oracle 페이징 - ROW_NUMBER) -->
+    <select id="findAll" resultMap="BoardResultMap">
+        SELECT *
+        FROM (
+            SELECT B.*, ROW_NUMBER() OVER (ORDER BY B.CREATED_AT DESC) AS RN
+            FROM TB_BOARD B
+            <where>
+                <if test="keyword != null and keyword != ''">
+                    AND (B.TITLE LIKE '%' || #{keyword} || '%'
+                    OR B.CONTENT LIKE '%' || #{keyword} || '%')
+                </if>
+            </where>
+        )
+        WHERE RN BETWEEN #{offset} + 1 AND #{offset} + #{size}
+    </select>
+
+    <!-- 전체 건수 -->
+    <select id="countAll" resultType="long">
+        SELECT COUNT(*)
+        FROM TB_BOARD
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND (TITLE LIKE '%' || #{keyword} || '%'
+                OR CONTENT LIKE '%' || #{keyword} || '%')
+            </if>
+        </where>
+    </select>
+
+    <!-- 게시글 수정 -->
+    <update id="update" parameterType="com.example.app.domain.board.Board">
+        UPDATE TB_BOARD
+        SET
+            TITLE      = #{title},
+            CONTENT    = #{content},
+            UPDATED_AT = SYSTIMESTAMP
+        WHERE BOARD_ID = #{boardId}
+    </update>
+
+    <!-- 조회수 증가 -->
+    <update id="incrementViewCount">
+        UPDATE TB_BOARD
+        SET VIEW_COUNT = VIEW_COUNT + 1
+        WHERE BOARD_ID = #{boardId}
+    </update>
+
+    <!-- 게시글 삭제 -->
+    <delete id="deleteById">
+        DELETE FROM TB_BOARD
+        WHERE BOARD_ID = #{boardId}
+    </delete>
+
+</mapper>
