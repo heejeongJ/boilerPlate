@@ -1,38 +1,41 @@
+## 프로젝트 구조
+
+```text
 project/
 ├── build.gradle
 ├── settings.gradle
 └── src/main/
-├── java/com/example/app/
-│   ├── AppApplication.java
-│   ├── config/
-│   │   └── SecurityConfig.java
-│   ├── security/
-│   │   ├── CustomUserDetails.java
-│   │   ├── CustomUserDetailsService.java
-│   │   ├── jwt/
-│   │   │   ├── JwtProvider.java       // 토큰 생성/검증
-│   │   │   └── JwtProperties.java     // yml 바인딩
-│   │   ├── filter/
-│   │   │   └── JwtAuthenticationFilter.java
-│   │   └── handler/
-│   │       ├── JwtAuthenticationEntryPoint.java  // 401
-│   │       └── JwtAccessDeniedHandler.java       // 403
-│   ├── domain/
-│   │   ├── member/  Member, MemberRole
-│   │   └── board/   Board
-│   ├── dto/
-│   │   ├── request/  AuthRequest, BoardRequest
-│   │   └── response/ TokenResponse, MemberResponse, BoardResponse
-│   ├── mapper/       MemberMapper, BoardMapper
-│   ├── service/      AuthService, MemberService, BoardService
-│   ├── controller/   AuthController, MemberController, BoardController
-│   └── common/
-│       ├── response/ ApiResponse, PageResponse
-│       ├── exception/ CustomException, ErrorCode, GlobalExceptionHandler
-│       └── util/     SecurityUtil
-└── resources/
-├── application.yml
-├── schema.sql         // Oracle DDL 스크립트
-└── mapper/
-├── MemberMapper.xml
-└── BoardMapper.xml
+    ├── java/com/example/app/
+    │   ├── AppApplication.java
+    │   ├── config/
+    │   │   └── SecurityConfig.java
+    │   ├── security/
+    │   │   ├── CustomUserDetails.java
+    │   │   ├── CustomUserDetailsService.java
+    │   │   ├── jwt/
+    │   │   │   ├── JwtProvider.java
+    │   │   │   └── JwtProperties.java
+    │   │   ├── filter/
+    │   │   │   └── JwtAuthenticationFilter.java
+    │   │   └── handler/
+    │   │       ├── JwtAuthenticationEntryPoint.java
+    │   │       └── JwtAccessDeniedHandler.java
+    │   ├── domain/
+    │   │   ├── member/
+    │   │   └── board/
+    │   ├── dto/
+    │   │   ├── request/
+    │   │   └── response/
+    │   ├── mapper/
+    │   ├── service/
+    │   ├── controller/
+    │   └── common/
+    │       ├── response/
+    │       ├── exception/
+    │       └── util/
+    └── resources/
+        ├── application.yml
+        ├── schema.sql
+        └── mapper/
+            ├── MemberMapper.xml
+            └── BoardMapper.xml
